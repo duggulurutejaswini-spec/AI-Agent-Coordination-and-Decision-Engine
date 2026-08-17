@@ -14,3 +14,8 @@ class SharedMemory:
 
     def get_all(self):
         return self.memory
+
+    def delete(self, key):
+        print("🔥 SharedMemory.delete() CALLED")
+        if key in self.memory:
+            del self.memory[key]

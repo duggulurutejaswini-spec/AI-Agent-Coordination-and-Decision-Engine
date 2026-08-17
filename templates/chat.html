@@ -2,181 +2,498 @@
 <html lang="en">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta charset="UTF-8">
+    <title>AI Multi-Agent Healthcare Assistant</title>
 
-<meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
 
-<title>AI Healthcare Assistant</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-<link rel="stylesheet"
-href="{{ url_for('static', filename='css/style.css') }}">
-
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
-<body class="bg-light">
+<body>
 
-<nav class="navbar navbar-dark bg-primary">
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg custom-navbar sticky-top">
+        <div class="container">
 
-<div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 navbar-brand-text" href="/">
+                <i class="fa-solid fa-hospital text-primary"></i>
+                <span>AI Healthcare System</span>
+            </a>
 
-<a class="navbar-brand fw-bold" href="/">
-🏥 AI Healthcare
-</a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-</div>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
 
-</nav>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="fa-solid fa-house me-1"></i>
+                            Home
+                        </a>
+                    </li>
 
-<div class="container mt-5">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/appointments">
+                            <i class="fa-solid fa-calendar-check me-1"></i>
+                            Appointments
+                        </a>
+                    </li>
 
-<div class="row justify-content-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">
+                            <i class="fa-solid fa-chart-line me-1"></i>
+                            Dashboard
+                        </a>
+                    </li>
 
-<div class="col-md-8">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/chat">
+                            <i class="fa-solid fa-robot me-1"></i>
+                            AI Assistant
+                        </a>
+                    </li>
 
-<div class="card shadow">
+                </ul>
+            </div>
 
-<div class="card-body">
+        </div>
+    </nav>
 
-<h2 class="text-center text-primary">
 
-🤖 AI Healthcare Assistant
+    <!-- CHAT STUDIO CONTAINER -->
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
 
-</h2>
+                <!-- CHAT CARD -->
+                <div class="chat-window-wrapper">
 
-<form method="POST">
+                    <!-- HEADER -->
+                    <div class="card-header-clean d-flex justify-content-between align-items-center">
 
-<div class="mb-3">
+                        <div class="d-flex align-items-center gap-3">
 
-<textarea
-class="form-control"
-name="query"
-rows="3"
-placeholder="Example: I need a cardiologist tomorrow"
-required></textarea>
+                            <div class="stat-icon-wrapper stat-icon-blue">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
 
-</div>
+                            <div>
+                                <h5 class="mb-0 fw-bold">
+                                    Healthcare Multi-Agent Assistant
+                                </h5>
 
-<button class="btn btn-primary w-100">
+                                <span
+                                    class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill small">
+                                    <i class="fa-solid fa-circle text-xs me-1"></i>
+                                    Online & Ready
+                                </span>
+                            </div>
 
-Ask AI
+                        </div>
 
-</button>
+                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="clearChat()">
+                            <i class="fa-solid fa-rotate-right me-1"></i>
+                            Clear Chat
+                        </button>
 
-</form>
+                    </div>
 
-{% if research %}
 
-<hr>
+                    <!-- CHAT HISTORY DISPLAY -->
+                    <div class="chat-container" id="chatWindow">
 
-<div class="alert alert-info mt-4">
+                        <!-- Welcome message -->
+                        <div class="chat-bubble assistant">
 
-<h5>🔬 AI Medical Research</h5>
+                            <div class="d-flex align-items-center gap-2 mb-2 text-primary fw-bold small">
+                                <i class="fa-solid fa-sparkles"></i>
+                                AI Health Coordinator
+                            </div>
 
-<pre>{{ research }}</pre>
+                            Hello! I am your AI Multi-Agent Healthcare Assistant.
+                            You can describe your symptoms to receive possible medical causes
+                            and department recommendations, or tell me which doctor you'd
+                            like to book an appointment with. How can I assist you today?
 
-</div>
+                        </div>
 
-{% endif %}
 
-{% if response %}
+                        <!-- SERVER RENDERED RESPONSE -->
+                        {% if response %}
+                        <div class="chat-bubble assistant">
 
-<hr>
+                            <div class="d-flex align-items-center gap-2 mb-2 text-primary fw-bold small">
+                                <i class="fa-solid fa-sparkles"></i>
+                                AI Recommendation
+                            </div>
 
-<!-- AI Agent Activity -->
-{% if activities %}
-<div class="card border-primary mb-3">
+                            <!-- ONLY MAIN RESPONSE -->
+                            <div style="white-space: pre-wrap;">
+                                {{ response }}
+                            </div>
 
-    <div class="card-header bg-primary text-white">
-        🤖 AI Agent Execution
+
+                            {% if activities %}
+                            <div class="mt-3 pt-2 border-top border-slate-200">
+
+                                <span class="text-muted text-xs text-uppercase fw-bold d-block mb-1">
+                                    Execution Steps:
+                                </span>
+
+                                <div class="d-flex flex-wrap">
+
+                                    {% for act in activities %}
+                                    <span class="step-badge">
+                                        <i class="fa-solid fa-check text-success"></i>
+
+                                        {{ act
+                                        | replace('âœ”', '')
+                                        | replace('✔', '')
+                                        | replace('â³', '')
+                                        | replace('âŒ', '')
+                                        | trim
+                                        }}
+                                    </span>
+                                    {% endfor %}
+
+                                </div>
+
+                            </div>
+                            {% endif %}
+
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- QUICK SUGGESTIONS -->
+                    <div
+                        class="px-4 py-2 bg-light border-top border-slate-200 d-flex flex-wrap gap-2 align-items-center">
+
+                        <span class="text-muted small fw-bold me-1">
+                            Quick Prompts:
+                        </span>
+
+                        <button type="button" class="quick-pill"
+                            onclick="setQuery('I have severe chest pain and cannot breathe')">
+                            🚨 Emergency (Chest & Breathing)
+                        </button>
+
+                        <button type="button" class="quick-pill"
+                            onclick="setQuery('Severe knee pain and nadumu noppi for 3 days')">
+                            🦴 Orthopedics (Knee/Back Pain)
+                        </button>
+
+                        <button type="button" class="quick-pill"
+                            onclick="setQuery('Stomach burning, acidity and kadupu noppi')">
+                            🔥 Gastroenterology (Stomach/Acidity)
+                        </button>
+
+                        <button type="button" class="quick-pill"
+                            onclick="setQuery('Baby has high fever and cough for two days')">
+                            👶 Pediatrics (Child Fever)
+                        </button>
+
+                        <button type="button" class="quick-pill"
+                            onclick="setQuery('High fever, cold and severe neerasam')">
+                            💊 General Medicine (Fever/Cold)
+                        </button>
+
+                        <button type="button" class="quick-pill"
+                            onclick="setQuery('naku skin rash and duradha ga undi')">
+                            🌿 Dermatology (Skin Rash)
+                        </button>
+
+                        <button type="button" class="quick-pill"
+                            onclick="setQuery('Severe thalanoppi and migraine with dizziness')">
+                            🤕 Neurology (Headache/Migraine)
+                        </button>
+
+                        <button type="button" class="quick-pill"
+                            onclick="setQuery('What doctors are available in hospital?')">
+                            👨‍⚕️ Available Doctors
+                        </button>
+
+                    </div>
+
+
+
+                    <!-- INPUT FORM -->
+                    <div class="chat-input-area">
+
+                        <form method="POST" id="chatForm" onsubmit="handleChatSubmit(event)">
+
+                            <div class="d-flex gap-2">
+
+                                <textarea class="form-control chat-textarea" name="query" id="queryInput" rows="2"
+                                    placeholder="Type your symptoms in English or Telugu (e.g., 'thalanoppi ga undi' or 'book Dr. Ravi tomorrow at 10:00 AM')..."
+                                    required>
+                                </textarea>
+
+                                <button type="submit" class="btn btn-send" id="sendBtn">
+
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                    <span>Send</span>
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
     </div>
 
-    <div class="card-body">
 
-        {% for activity in activities %}
+    <!-- ASYNC CHAT SCRIPT -->
+    <script>
 
-            <p class="mb-1">{{ activity }}</p>
+        function setQuery(text) {
+            const input = document.getElementById('queryInput');
 
-        {% endfor %}
-
-    </div>
-
-</div>
-{% endif %}
+            input.value = text;
+            input.focus();
+        }
 
 
+        function clearChat() {
 
-<!-- AI Recommendation -->
+            document.getElementById('chatWindow').innerHTML = `
 
-<div class="alert alert-success">
+                <div class="chat-bubble assistant">
 
-    <h5>🤖 AI Recommendation</h5>
+                    <div class="d-flex align-items-center gap-2 mb-2 text-primary fw-bold small">
 
-    <pre>{{ response }}</pre>
+                        <i class="fa-solid fa-sparkles"></i>
 
-</div>
+                        AI Health Coordinator
 
-<!-- Previous History -->
+                    </div>
 
-{% if history %}
+                    Conversation reset. How can I assist you with your healthcare today?
 
-<div class="card mt-3">
+                </div>
 
-    <div class="card-header bg-secondary text-white">
+            `;
+        }
 
-        📋 Previous Appointments
 
-    </div>
+        async function handleChatSubmit(e) {
 
-    <div class="card-body">
+            e.preventDefault();
 
-        <table class="table table-bordered">
+            const input = document.getElementById('queryInput');
+            const query = input.value.trim();
 
-            <tr>
+            if (!query) return;
 
-                <th>Date</th>
 
-                <th>Doctor</th>
+            const chatWindow = document.getElementById('chatWindow');
+            const sendBtn = document.getElementById('sendBtn');
 
-                <th>Department</th>
 
-            </tr>
+            // APPEND USER MESSAGE
+            const userBubble = document.createElement('div');
 
-            {% for row in history %}
+            userBubble.className = 'chat-bubble user';
 
-            <tr>
+            userBubble.textContent = query;
 
-                <td>{{ row.appointment_date }}</td>
+            chatWindow.appendChild(userBubble);
 
-                <td>{{ row.doctor_name }}</td>
+            input.value = '';
 
-                <td>{{ row.department }}</td>
+            chatWindow.scrollTop = chatWindow.scrollHeight;
 
-            </tr>
 
-            {% endfor %}
+            // LOADING INDICATOR
+            const loadingBubble = document.createElement('div');
 
-        </table>
+            loadingBubble.className = 'chat-bubble assistant';
 
-    </div>
+            loadingBubble.id = 'loadingBubble';
 
-</div>
+            loadingBubble.innerHTML = `
+                <i class="fa-solid fa-circle-notch fa-spin text-primary me-2"></i>
+                Analyzing symptoms and coordinating healthcare agents...
+            `;
 
-{% endif %}
+            chatWindow.appendChild(loadingBubble);
 
-{% endif %}
+            chatWindow.scrollTop = chatWindow.scrollHeight;
 
-</div>
+            sendBtn.disabled = true;
 
-</div>
 
-</div>
+            try {
 
-</div>
+                const response = await fetch('/api/query', {
 
-</div>
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify({
+                        query: query
+                    })
+
+                });
+
+
+                const data = await response.json();
+
+                loadingBubble.remove();
+
+
+                // CREATE AI RESPONSE BUBBLE
+                const aiBubble = document.createElement('div');
+                const isEmergency = (data.response && (data.response.includes('EMERGENCY') || data.response.includes('Emergency Detected')));
+
+                if (isEmergency) {
+                    aiBubble.className = 'chat-bubble assistant border border-danger border-2 shadow-sm';
+                    aiBubble.style.backgroundColor = '#fff5f5';
+                } else {
+                    aiBubble.className = 'chat-bubble assistant';
+                }
+
+                const headerHtml = isEmergency ? `
+                    <div class="d-flex align-items-center gap-2 mb-2 text-danger fw-bold small">
+                        <i class="fa-solid fa-triangle-exclamation fa-beat"></i>
+                        CRITICAL EMERGENCY TRIAGE
+                    </div>
+                ` : `
+                    <div class="d-flex align-items-center gap-2 mb-2 text-primary fw-bold small">
+                        <i class="fa-solid fa-sparkles"></i>
+                        AI Health Assistant
+                    </div>
+                `;
+
+                let html = `
+                    ${headerHtml}
+                    <div style="white-space: pre-wrap; line-height: 1.6;">
+                        ${data.response || 'Your request has been processed.'}
+                    </div>
+                `;
+
+
+
+                // EXECUTION STEPS
+                if (data.activities && data.activities.length) {
+
+                    html += `
+
+                        <div class="mt-3 pt-2 border-top border-slate-200">
+
+                            <span class="text-muted text-xs text-uppercase fw-bold d-block mb-1">
+                                Execution Steps:
+                            </span>
+
+                            <div class="d-flex flex-wrap">
+
+                    `;
+
+
+                    data.activities.forEach(act => {
+
+                        let cleanAct = act
+                            .replace(/âœ”|✔|â³|âŒ/g, '')
+                            .trim();
+
+
+                        html += `
+
+                            <span class="step-badge">
+
+                                <i class="fa-solid fa-check text-success"></i>
+
+                                ${cleanAct}
+
+                            </span>
+
+                        `;
+
+                    });
+
+
+                    html += `
+
+                            </div>
+
+                        </div>
+
+                    `;
+
+                }
+
+
+                // DISPLAY AI RESPONSE
+                aiBubble.innerHTML = html;
+
+                chatWindow.appendChild(aiBubble);
+
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+
+
+            } catch (err) {
+
+                loadingBubble.remove();
+
+
+                const errBubble = document.createElement('div');
+
+                errBubble.className = 'chat-bubble assistant';
+
+                errBubble.innerHTML = `
+
+                    <span class="text-danger">
+
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i>
+
+                        Error: ${err.message}
+
+                    </span>
+
+                `;
+
+                chatWindow.appendChild(errBubble);
+
+
+            } finally {
+
+                sendBtn.disabled = false;
+
+                input.focus();
+
+            }
+
+        }
+
+    </script>
 
 </body>
 

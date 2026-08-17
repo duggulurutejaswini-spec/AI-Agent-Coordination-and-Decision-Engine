@@ -1,34 +1,23 @@
-import sqlite3
+from tools.history_tools import get_patient_history_by_name, get_patient_history
 
 
 class HistoryAgent:
 
-    def __init__(self):
-        self.db = "database/hospital.db"
+    def get_patient_history(self, patient_name=None, phone=None):
+        """
+        History Agent uses the custom History Tool
+        to retrieve a patient's appointment history.
+        """
 
-    def get_patient_history(self, patient_name):
+        if phone:
+            history = get_patient_history(phone)
+        elif patient_name and patient_name.isdigit() and len(patient_name) == 10:
+            history = get_patient_history(patient_name)
+        elif patient_name:
+            history = get_patient_history_by_name(patient_name)
+        else:
+            history = []
 
-        conn = sqlite3.connect(self.db)
-        conn.row_factory = sqlite3.Row
-        cursor = conn.cursor()
+        print("History Tool Result:", history)
 
-        cursor.execute("""
-            SELECT
-                p.name,
-                d.name AS doctor_name,
-                d.department,
-                a.appointment_date
-            FROM appointments a
-            JOIN patients p
-                ON a.patient_id = p.id
-            JOIN doctors d
-                ON a.doctor_id = d.id
-            WHERE p.name = ?
-            ORDER BY a.appointment_date DESC
-        """, (patient_name,))
-
-        history = cursor.fetchall()
-
-        conn.close()
-
-        return history
+        return history

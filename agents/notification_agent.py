@@ -1,19 +1,22 @@
+from tools.notification_tools import create_confirmation_message
+
+
 class NotificationAgent:
 
     def send_confirmation(self, patient_name, doctor_name, date, time):
-        message = f"""
-=========================================
- Appointment Confirmed
-=========================================
+        """
+        Notification Agent uses the custom Notification Tool
+        to create an appointment confirmation.
+        """
 
-Patient : {patient_name}
-Doctor  : {doctor_name}
-Date    : {date}
-Time    : {time}
+        message = create_confirmation_message(
+            patient_name=patient_name,
+            doctor_name=doctor_name,
+            date=date,
+            time=time
+        )
 
-Thank you for booking with our hospital.
-
-=========================================
-"""
+        print("Notification Tool Result:")
+        print(message)
 
         return message

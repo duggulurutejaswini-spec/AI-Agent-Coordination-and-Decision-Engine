@@ -1,53 +1,137 @@
-import sqlite3
+from datetime import datetime, date
 
-DB_NAME = "database/hospital.db"
+from tools.appointment_tools import check_slot_availability
+from tools.appointment_tools import book_appointment
 
 
 class AppointmentAgent:
 
-    def book_appointment(self, patient_name, phone, doctor_id, date, slot_id):
-        conn = sqlite3.connect(DB_NAME)
-        cursor = conn.cursor()
+    def check_availability(self, doctor_id, slot_time, appointment_date):
+        """
+        Appointment Agent uses the custom Appointment Tool
+        to check whether a doctor slot is available
+        for a specific date.
+        """
 
-        # Check whether this slot is already booked
-        cursor.execute("""
-            SELECT is_booked
-            FROM doctor_slots
-            WHERE id=?
-        """, (slot_id,))
+        result = check_slot_availability(
+            doctor_id=doctor_id, slot_time=slot_time, appointment_date=appointment_date
+        )
 
-        slot = cursor.fetchone()
-        print("Slot Record:", slot)
+        print("Appointment Tool Result:", result)
 
-        if slot is None:
-            conn.close()
-            return "Invalid slot selected."
-        if slot[0] == 1:
-            conn.close()
-            return "This time slot is already booked."
-        # Insert patient
-        cursor.execute("""
-            INSERT INTO patients(name, phone)
-            VALUES(?, ?)
-        """, (patient_name, phone))
+        return result
 
-        patient_id = cursor.lastrowid
+    def find_alternative_slots(self, doctor_id, appointment_date):
+        """
+        Find available slots for a doctor on a specific date.
+        """
 
-        # Insert appointment
-        cursor.execute("""
-            INSERT INTO appointments
-            (patient_id, doctor_id, appointment_date, slot_id)
-            VALUES (?, ?, ?, ?)
-        """, (patient_id, doctor_id, date, slot_id))
+        from tools.appointment_tools import get_alternative_slots
 
-        # Mark slot as booked
-        cursor.execute("""
-            UPDATE doctor_slots
-            SET is_booked = 1
-            WHERE id = ?
-        """, (slot_id,))
+        result = get_alternative_slots(
+            doctor_id=doctor_id, appointment_date=appointment_date
+        )
 
-        conn.commit()
-        conn.close()
+        print("Alternative Slot Tool Result:", result)
 
-        return "Appointment booked successfully!"
+        return result
+
+    def book_appointment(self, patient_name, phone, doctor_id, date, slot_time):
+        """
+        Appointment Agent uses the custom Appointment Tool
+        to book an appointment.
+        """
+
+        # =====================================================
+        # STEP 0: Validate appointment date
+        # =====================================================
+
+        try:
+            appointment_date = datetime.strptime(date, "%Y-%m-%d").date()
+
+            today = datetime.now().date()
+
+            if appointment_date < today:
+                print(
+                    f"Appointment rejected: {appointment_date} "
+                    f"is a past date. Today is {today}."
+                )
+
+                return {
+                    "success": False,
+                    "message": "The requested appointment date has already passed. Please choose a future date.",
+                    "alternative_slots": [],
+                    "requires_user_choice": False,
+                    "pending_booking": None,
+                }
+
+        except (ValueError, TypeError):
+            print("Appointment rejected: Invalid appointment date.")
+
+            return {
+                "success": False,
+                "message": "Invalid appointment date. Please provide a valid future date.",
+                "alternative_slots": [],
+                "requires_user_choice": False,
+                "pending_booking": None,
+            }
+
+        # =====================================================
+        # STEP 1: Check slot availability
+        # =====================================================
+
+        availability = check_slot_availability(
+            doctor_id=doctor_id, slot_time=slot_time, appointment_date=date
+        )
+
+        print("Appointment Tool - Availability:", availability)
+
+        if not availability["available"]:
+
+            alternatives = self.find_alternative_slots(
+                doctor_id=doctor_id, appointment_date=date
+            )
+
+            return {
+                "success": False,
+                "message": availability["message"],
+                "alternative_slots": alternatives["alternative_slots"],
+                "requires_user_choice": True,
+                "pending_booking": {
+                    "patient_name": patient_name,
+                    "phone": phone,
+                    "doctor_id": doctor_id,
+                    "date": date,
+                },
+            }
+
+        # =====================================================
+        # STEP 2: Book appointment
+        # =====================================================
+
+        result = book_appointment(
+            patient_name=patient_name,
+            phone=phone,
+            doctor_id=doctor_id,
+            appointment_date=date,
+            slot_time=slot_time,
+        )
+
+        print("Appointment Tool - Booking:", result)
+
+        return result
+
+    def cancel_appointment(self, appointment_id=None, patient_name=None, phone=None, doctor_name=None, appointment_date=None):
+        """
+        Appointment Agent uses the custom Appointment Tool
+        to cancel a confirmed appointment.
+        """
+        from tools.appointment_tools import cancel_appointment
+        return cancel_appointment(
+            appointment_id=appointment_id,
+            patient_name=patient_name,
+            phone=phone,
+            doctor_name=doctor_name,
+            appointment_date=appointment_date,
+        )
+

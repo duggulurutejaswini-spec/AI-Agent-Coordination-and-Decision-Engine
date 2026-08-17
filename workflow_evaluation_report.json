@@ -1,0 +1,147 @@
+{
+  "total_scenarios": 7,
+  "successful_scenarios": 7,
+  "overall_pass_rate": "100.0%",
+  "avg_latency_seconds": 60.532,
+  "avg_decision_quality": "91.4/100",
+  "avg_collaboration_score": "91.4/100",
+  "total_agent_hops": 25,
+  "records": [
+    {
+      "timestamp": "2026-08-15 14:29:40",
+      "scenario_name": "Emergency Acute Triage",
+      "query": "I have severe chest pain and difficulty breathing",
+      "latency_seconds": 35.351,
+      "agent_hop_count": 4,
+      "workflow_steps": [
+        "\u00e2\u0153\u201d Planning Agent Completed",
+        "\u00e2\u0153\u201d Decision Agent Completed",
+        "\u00f0\u0178\u0161\u00a8 Emergency Detected",
+        "\u00e2\u0153\u201d Workflow Completed"
+      ],
+      "decision_quality_score": 80,
+      "collaboration_score": 80,
+      "efficiency_rating": "Low",
+      "success": true,
+      "issues": [
+        "Department 'Cardiology' not recognized properly"
+      ],
+      "result_summary": "\u00f0\u0178\u0161\u00a8 EMERGENCY DETECTED\n\nYour symptoms may require immediate medical attention.\n\nPlease visit the nearest Emergency Depa"
+    },
+    {
+      "timestamp": "2026-08-15 14:30:52",
+      "scenario_name": "Dermatology Specialist Match & Research",
+      "query": "I have skin rash and acne on my face",
+      "latency_seconds": 71.459,
+      "agent_hop_count": 5,
+      "workflow_steps": [
+        "\u00e2\u0153\u201d Planning Agent Completed",
+        "\u00e2\u0153\u201d Decision Agent Completed",
+        "\u00e2\u0153\u201d Department Detection Completed",
+        "\u00e2\u0153\u201d Research Agent Completed",
+        "\u00e2\u0153\u201d Doctor Recommendation Completed"
+      ],
+      "decision_quality_score": 100,
+      "collaboration_score": 100,
+      "efficiency_rating": "Low",
+      "success": true,
+      "issues": [],
+      "result_summary": "Based on your symptoms, I recommend consulting Dr. Priya from the Dermatology department.\n\n\u00f0\u0178\u2022\u2019 Available Time: 2:00 PM\n"
+    },
+    {
+      "timestamp": "2026-08-15 14:32:03",
+      "scenario_name": "Neurology Consultation Recommendation",
+      "query": "Severe migraine and dizziness since morning",
+      "latency_seconds": 70.685,
+      "agent_hop_count": 5,
+      "workflow_steps": [
+        "\u00e2\u0153\u201d Planning Agent Completed",
+        "\u00e2\u0153\u201d Decision Agent Completed",
+        "\u00e2\u0153\u201d Department Detection Completed",
+        "\u00e2\u0153\u201d Research Agent Completed",
+        "\u00e2\u0153\u201d Doctor Recommendation Completed"
+      ],
+      "decision_quality_score": 100,
+      "collaboration_score": 100,
+      "efficiency_rating": "Low",
+      "success": true,
+      "issues": [],
+      "result_summary": "Based on your symptoms, I recommend consulting Dr. Kumar from the Neurology department.\n\n\u00f0\u0178\u2022\u2019 Available Time: 11:00 AM\n\n"
+    },
+    {
+      "timestamp": "2026-08-15 14:32:38",
+      "scenario_name": "Direct Doctor Specialty Search",
+      "query": "I need to consult a cardiologist",
+      "latency_seconds": 35.656,
+      "agent_hop_count": 3,
+      "workflow_steps": [
+        "\u00e2\u0153\u201d Planning Agent Completed",
+        "\u00e2\u0153\u201d Department Detection Completed",
+        "\u00e2\u0153\u201d Doctor Recommendation Completed"
+      ],
+      "decision_quality_score": 100,
+      "collaboration_score": 100,
+      "efficiency_rating": "Low",
+      "success": true,
+      "issues": [],
+      "result_summary": "Based on your symptoms, I recommend consulting Dr. Ravi from the Cardiology department.\n\n\u00f0\u0178\u2022\u2019 Available Time: 10:00 AM\n\n"
+    },
+    {
+      "timestamp": "2026-08-15 14:33:49",
+      "scenario_name": "Single-Step Appointment Booking",
+      "query": "Book an appointment for Rajesh Kumar phone 9876543210 with Dr. Ravi tomorrow at 10:00 AM",
+      "latency_seconds": 71.022,
+      "agent_hop_count": 2,
+      "workflow_steps": [
+        "\u00e2\u0153\u201d Planning Agent Completed",
+        "\u00e2\u0153\u201d Department Detection Completed"
+      ],
+      "decision_quality_score": 80,
+      "collaboration_score": 80,
+      "efficiency_rating": "Low",
+      "success": true,
+      "issues": [
+        "Department 'Cardiology' not recognized properly"
+      ],
+      "result_summary": "Sorry, I couldn't determine the correct department. Please describe your symptoms in more detail."
+    },
+    {
+      "timestamp": "2026-08-15 14:34:59",
+      "scenario_name": "Slot Availability Verification",
+      "query": "Is Dr. Priya available on August 20 at 2:00 PM?",
+      "latency_seconds": 70.044,
+      "agent_hop_count": 3,
+      "workflow_steps": [
+        "\u00e2\u0153\u201d Planning Agent Completed",
+        "\u00e2\u0153\u201d Decision Agent Completed",
+        "\u00e2\u0153\u201d Department Detection Completed"
+      ],
+      "decision_quality_score": 80,
+      "collaboration_score": 80,
+      "efficiency_rating": "Low",
+      "success": true,
+      "issues": [
+        "Department 'Dermatology' not recognized properly"
+      ],
+      "result_summary": "Sorry, I couldn't determine the correct department. Please describe your symptoms in more detail."
+    },
+    {
+      "timestamp": "2026-08-15 14:36:09",
+      "scenario_name": "General Healthcare Query",
+      "query": "Hello, how can your AI hospital system assist me today?",
+      "latency_seconds": 69.506,
+      "agent_hop_count": 3,
+      "workflow_steps": [
+        "\u00e2\u0153\u201d Planning Agent Completed",
+        "\u00e2\u0153\u201d Decision Agent Completed",
+        "\u00e2\u0153\u201d Department Detection Completed"
+      ],
+      "decision_quality_score": 100,
+      "collaboration_score": 100,
+      "efficiency_rating": "Low",
+      "success": true,
+      "issues": [],
+      "result_summary": "Sorry, I couldn't determine the correct department. Please describe your symptoms in more detail."
+    }
+  ]
+}

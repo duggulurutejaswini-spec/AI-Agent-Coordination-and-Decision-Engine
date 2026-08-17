@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REST API Documentation | AI Healthcare System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg custom-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 navbar-brand-text" href="/">
+                <i class="fa-solid fa-hospital text-primary"></i>
+                <span>AI Healthcare System</span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
+                    <li class="nav-item"><a class="nav-link" href="/"><i class="fa-solid fa-house me-1"></i> Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/appointments"><i class="fa-solid fa-calendar-check me-1"></i> Appointments</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fa-solid fa-chart-line me-1"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/chat"><i class="fa-solid fa-robot me-1"></i> AI Assistant</a></li>
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-slate-200">
+            <div>
+                <h2 class="fw-bold mb-1">Enterprise REST API Explorer</h2>
+                <p class="text-secondary small mb-0">Interactive playground to test multi-agent workflows, tool execution, and hospital queries.</p>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill">
+                <i class="fa-solid fa-circle text-xs me-1"></i> Version 1.0.0
+            </span>
+        </div>
+
+        <div class="row g-4">
+            <!-- ENDPOINT LIST -->
+            <div class="col-lg-5">
+                <div class="card-clean p-3">
+                    <h6 class="fw-bold mb-3 text-muted text-uppercase text-xs">Available Endpoints</h6>
+                    <div class="list-group list-group-flush gap-1">
+                        <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center rounded border-0 py-2 active" onclick="loadEndpoint('health')">
+                            <div><span class="badge bg-success me-2">GET</span><code>/api/health</code></div>
+                            <small class="text-muted">Health</small>
+                        </button>
+                        <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center rounded border-0 py-2" onclick="loadEndpoint('agents')">
+                            <div><span class="badge bg-success me-2">GET</span><code>/api/agents</code></div>
+                            <small class="text-muted">Agents</small>
+                        </button>
+                        <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center rounded border-0 py-2" onclick="loadEndpoint('workflow')">
+                            <div><span class="badge bg-primary me-2">POST</span><code>/api/workflow/execute</code></div>
+                            <small class="text-muted">Workflow</small>
+                        </button>
+                        <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center rounded border-0 py-2" onclick="loadEndpoint('doctors')">
+                            <div><span class="badge bg-success me-2">GET</span><code>/api/doctors</code></div>
+                            <small class="text-muted">Doctors</small>
+                        </button>
+                        <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center rounded border-0 py-2" onclick="loadEndpoint('tools')">
+                            <div><span class="badge bg-primary me-2">POST</span><code>/api/tools/execute</code></div>
+                            <small class="text-muted">Tools</small>
+                        </button>
+                        <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center rounded border-0 py-2" onclick="loadEndpoint('metrics')">
+                            <div><span class="badge bg-success me-2">GET</span><code>/api/analytics/metrics</code></div>
+                            <small class="text-muted">Metrics</small>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TEST CONSOLE -->
+            <div class="col-lg-7">
+                <div class="card-clean p-4">
+                    <h5 class="fw-bold mb-3" id="selectedTitle">Execute API Request</h5>
+                    
+                    <div class="input-group mb-3">
+                        <span class="input-group-text bg-light fw-bold" id="httpMethod">GET</span>
+                        <input type="text" class="form-control font-monospace" id="apiEndpoint" value="/api/health" readonly>
+                        <button class="btn btn-primary-clean" onclick="sendApiRequest()">
+                            <i class="fa-solid fa-play me-1"></i> Send Request
+                        </button>
+                    </div>
+
+                    <div class="mb-3" id="payloadContainer" style="display: none;">
+                        <label class="form-label text-secondary small fw-bold">JSON Payload Body</label>
+                        <textarea class="form-control font-monospace text-xs" id="payloadBody" rows="4"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="form-label text-secondary small fw-bold">Response</label>
+                        <pre class="bg-light p-3 rounded border border-slate-200 text-dark font-monospace text-xs" id="apiResponse" style="max-height: 280px; overflow-y: auto;">Click "Send Request" to view live response output...</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT -->
+    <script>
+        const config = {
+            health: { method: 'GET', url: '/api/health', hasBody: false },
+            agents: { method: 'GET', url: '/api/agents', hasBody: false },
+            workflow: { method: 'POST', url: '/api/workflow/execute', hasBody: true, body: '{\n  "query": "I have severe headache and need a neurologist"\n}' },
+            doctors: { method: 'GET', url: '/api/doctors', hasBody: false },
+            tools: { method: 'POST', url: '/api/tools/execute', hasBody: true, body: '{\n  "tool": "DOCTOR_SEARCH",\n  "query": "Cardiology"\n}' },
+            metrics: { method: 'GET', url: '/api/analytics/metrics', hasBody: false }
+        };
+
+        function loadEndpoint(key) {
+            document.querySelectorAll('.list-group-item').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            const item = config[key];
+            document.getElementById('httpMethod').textContent = item.method;
+            document.getElementById('httpMethod').className = `input-group-text fw-bold ${item.method === 'GET' ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary'}`;
+            document.getElementById('apiEndpoint').value = item.url;
+            
+            const payloadCont = document.getElementById('payloadContainer');
+            if (item.hasBody) {
+                payloadCont.style.display = 'block';
+                document.getElementById('payloadBody').value = item.body;
+            } else {
+                payloadCont.style.display = 'none';
+            }
+        }
+
+        async function sendApiRequest() {
+            const url = document.getElementById('apiEndpoint').value;
+            const method = document.getElementById('httpMethod').textContent;
+            const resBox = document.getElementById('apiResponse');
+            resBox.textContent = 'Sending request...';
+
+            const opts = { method: method, headers: { 'Content-Type': 'application/json' } };
+            if (method === 'POST') {
+                try {
+                    opts.body = document.getElementById('payloadBody').value;
+                } catch(e) {}
+            }
+
+            try {
+                const res = await fetch(url, opts);
+                const data = await res.json();
+                resBox.textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                resBox.textContent = 'Error: ' + err.message;
+            }
+        }
+    </script>
+</body>
+</html>

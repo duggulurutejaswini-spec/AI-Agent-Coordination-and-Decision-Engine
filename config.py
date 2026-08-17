@@ -1,6 +1,14 @@
 import os
+import sys
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
+
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 load_dotenv()
 
@@ -16,7 +24,9 @@ print("=" * 50)
 
 # LangChain Gemini LLM
 llm = ChatGoogleGenerativeAI(
-    model="gemini-3.5-flash",
+    model="gemini-3.7-flash",
     google_api_key=API_KEY,
-    temperature=0
+    temperature=0,
+    max_retries=1,
+    request_timeout=10
 )

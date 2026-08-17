@@ -14,6 +14,15 @@ def create_tables():
     cursor = conn.cursor()
 
     # Doctors Table
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS doctors (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        department TEXT NOT NULL,
+        available_time TEXT NOT NULL
+    )
+    """)
+
     # Doctor Time Slots Table
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS doctor_slots(
@@ -33,6 +42,16 @@ def create_tables():
         status TEXT
     )
     """)
+    # Logging table migration
+    try:
+        cursor.execute("ALTER TABLE logs ADD COLUMN details TEXT")
+    except sqlite3.OperationalError:
+        pass
+
+    try:
+        cursor.execute("ALTER TABLE logs ADD COLUMN latency REAL")
+    except sqlite3.OperationalError:
+        pass
 
     # Patients Table
     cursor.execute("""
@@ -50,80 +69,89 @@ def create_tables():
             patient_id INTEGER,
             doctor_id INTEGER,
             appointment_date TEXT,
+            slot_id INTEGER,
             FOREIGN KEY(patient_id) REFERENCES patients(id),
-            FOREIGN KEY(doctor_id) REFERENCES doctors(id)
+            FOREIGN KEY(doctor_id) REFERENCES doctors(id),
+            FOREIGN KEY(slot_id) REFERENCES doctor_slots(id)
         )
     """)
 
     conn.commit()
     conn.close()
+SAMPLE_DOCTORS = [
+    ("Dr. Ravi", "Cardiology", "10:00 AM"),
+    ("Dr. Priya", "Dermatology", "2:00 PM"),
+    ("Dr. Kumar", "Neurology", "11:00 AM"),
+    ("Dr. Rajesh Varma", "Orthopedics", "09:00 AM"),
+    ("Dr. Ananya Reddy", "Pediatrics", "03:00 PM"),
+    ("Dr. Suresh Gupta", "General Medicine", "08:30 AM"),
+    ("Dr. Sunita Rao", "Gynecology", "01:00 PM"),
+    ("Dr. Vikram Patil", "Gastroenterology", "04:00 PM"),
+    ("Dr. Sneha Kulkarni", "Pulmonology", "12:00 PM"),
+    ("Dr. Manoj Sharma", "ENT & Ophthalmology", "05:00 PM"),
+]
+
+SAMPLE_DOCTOR_SLOTS = {
+    "Dr. Ravi": ["10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM"],
+    "Dr. Priya": ["2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM"],
+    "Dr. Kumar": ["11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM"],
+    "Dr. Rajesh Varma": ["09:00 AM", "09:30 AM", "10:00 AM", "10:30 AM"],
+    "Dr. Ananya Reddy": ["03:00 PM", "03:30 PM", "04:00 PM", "04:30 PM"],
+    "Dr. Suresh Gupta": ["08:30 AM", "09:00 AM", "09:30 AM", "10:00 AM"],
+    "Dr. Sunita Rao": ["01:00 PM", "01:30 PM", "02:00 PM", "02:30 PM"],
+    "Dr. Vikram Patil": ["04:00 PM", "04:30 PM", "05:00 PM", "05:30 PM"],
+    "Dr. Sneha Kulkarni": ["12:00 PM", "12:30 PM", "01:00 PM", "01:30 PM"],
+    "Dr. Manoj Sharma": ["05:00 PM", "05:30 PM", "06:00 PM", "06:30 PM"],
+}
+
+
 def insert_sample_doctors():
     conn = get_connection()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT COUNT(*) FROM doctors")
-    count = cursor.fetchone()[0]
+    for name, dept, time_slot in SAMPLE_DOCTORS:
+        cursor.execute("SELECT id FROM doctors WHERE name=?", (name,))
+        row = cursor.fetchone()
+        if not row:
+            cursor.execute(
+                "INSERT INTO doctors (name, department, available_time) VALUES (?, ?, ?)",
+                (name, dept, time_slot),
+            )
 
-    if count == 0:
-        doctors = [
-            ("Dr. Ravi", "Cardiology", "10:00 AM"),
-            ("Dr. Priya", "Dermatology", "2:00 PM"),
-            ("Dr. Kumar", "Neurology", "11:00 AM")
-        ]
-
-        cursor.executemany(
-            "INSERT INTO doctors (name, department, available_time) VALUES (?, ?, ?)",
-            doctors
-        )
-
-        conn.commit()
-
+    conn.commit()
     conn.close()
-def insert_sample_slots():
 
+
+def insert_sample_slots():
     conn = get_connection()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT COUNT(*) FROM doctor_slots")
-    count = cursor.fetchone()[0]
+    for name, slots in SAMPLE_DOCTOR_SLOTS.items():
+        cursor.execute("SELECT id FROM doctors WHERE name=?", (name,))
+        doc = cursor.fetchone()
+        if doc:
+            doc_id = doc["id"]
+            for slot_time in slots:
+                cursor.execute(
+                    "SELECT id FROM doctor_slots WHERE doctor_id=? AND slot_time=?",
+                    (doc_id, slot_time),
+                )
+                if not cursor.fetchone():
+                    cursor.execute(
+                        "INSERT INTO doctor_slots (doctor_id, slot_time) VALUES (?, ?)",
+                        (doc_id, slot_time),
+                    )
 
-    if count == 0:
-
-        slots = [
-
-            # Doctor 1
-            (1, "10:00 AM"),
-            (1, "10:30 AM"),
-            (1, "11:00 AM"),
-            (1, "11:30 AM"),
-
-            # Doctor 2
-            (2, "2:00 PM"),
-            (2, "2:30 PM"),
-            (2, "3:00 PM"),
-            (2, "3:30 PM"),
-
-            # Doctor 3
-            (3, "11:00 AM"),
-            (3, "11:30 AM"),
-            (3, "12:00 PM"),
-            (3, "12:30 PM")
-
-        ]
-
-        cursor.executemany(
-            """
-            INSERT INTO doctor_slots
-            (doctor_id, slot_time)
-            VALUES (?,?)
-            """,
-            slots
-        )
-
-        conn.commit()
-
+    conn.commit()
     conn.close()
-if __name__ == "__main__":
+
+
+def init_database():
     create_tables()
     insert_sample_doctors()
     insert_sample_slots()
+
+
+if __name__ == "__main__":
+    init_database()
+

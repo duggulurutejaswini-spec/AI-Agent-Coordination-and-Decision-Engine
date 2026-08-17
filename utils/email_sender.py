@@ -34,6 +34,16 @@ Regards,
 AI Healthcare Hospital
 """)
 
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
-        smtp.login(sender, password)
-        smtp.send_message(msg)
+    if not sender or not password:
+        print("Email notification skipped: EMAIL_ADDRESS or EMAIL_PASSWORD not configured.")
+        return False
+
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
+            smtp.login(sender, password)
+            smtp.send_message(msg)
+        print("Confirmation email sent successfully to", to_email)
+        return True
+    except Exception as e:
+        print("Failed to send email notification:", e)
+        return False
